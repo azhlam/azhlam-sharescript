@@ -90,8 +90,8 @@ button.del{background:#ef4444;padding:6px 12px;margin:0}
 </div>
 
 <script>
-// Dữ liệu nằm ở repo azhlam-viewscript, admin chỉ ghi vào đó
-const CONFIG = { owner: "azhlam-sharescript", repo: "azhlam-viewscript", path: "data/scripts.json", branch: "main" };
+// Dữ liệu nằm ở repo azhlam-viewscript
+const CONFIG = { owner: "azhlam", repo: "azhlam-viewscript", path: "data/scripts.json", branch: "main" };
 const API = `https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/contents/${CONFIG.path}`;
 
 let token = sessionStorage.getItem("gh_token") || "";
@@ -133,6 +133,7 @@ async function gh(url, opts = {}) {
     }
   });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 404) throw new Error("404: không tìm thấy repo azhlam-viewscript hoặc token không có quyền với repo này");
   if (!res.ok) throw new Error(`${res.status} ${data.message || res.statusText}`);
   return data;
 }
@@ -154,7 +155,7 @@ function showMsg(text, ok = false) {
   $("msg").className = "msg" + (ok ? " ok" : "");
 }
 
-// Mọi thay đổi đi qua đây. Nếu lỗi (ví dụ 409 do có người sửa cùng lúc), tải lại dữ liệu mới nhất.
+// Mọi thay đổi đi qua đây. Lỗi (ví dụ 409 do có người sửa cùng lúc) thì tải lại dữ liệu mới nhất.
 async function commit(message, okText) {
   setBusy(true);
   try {
