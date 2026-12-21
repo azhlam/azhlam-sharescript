@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quản trị - AZHLAM</title>
+<style>
+body{margin:0;padding:20px;font-family:system-ui,sans-serif;background:#07050d;color:#ece7f7}
+.wrap{max-width:820px;margin:auto}
+.card{background:#120c1f;border:1px solid rgba(167,139,250,.2);border-radius:14px;padding:20px;margin-bottom:18px}
+h1{font-size:22px;margin:0 0 10px}
+h2{font-size:17px;color:#c084fc;margin:0 0 12px}
+label{display:block;font-size:13px;color:#9a8fb8;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:#ece7f7;background:#05030a;border:1px solid rgba(167,139,250,.25);border-radius:8px;padding:9px}
+textarea{min-height:180px;font-family:Consolas,monospace;font-size:13px}
+button{font:inherit;font-weight:600;color:#fff;border:0;border-radius:8px;padding:9px 16px;margin-top:12px;cursor:pointer;background:linear-gradient(135deg,#8b5cf6,#c084fc)}
+button:disabled{opacity:.5;cursor:wait}
+button.ghost{background:transparent;border:1px solid rgba(167,139,250,.3)}
+button.del{background:#ef4444;padding:6px 12px;margin:0}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(167,139,250,.15)}
+.item:last-child{border-bottom:0}
+.item small,.muted{color:#9a8fb8}
+.msg{min-height:20px;margin-top:10px;font-size:14px;color:#fca5a5}
+.msg.ok{color:#86efac}
+.hidden{display:none}
+.two{display:grid;gap:18px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="login">
+  <div class="card" style="max-width:420px;margin:12vh auto 0">
+    <h1>Quản trị</h1>
+    <p class="muted">Dán GitHub token để kết nối.</p>
+    <label for="token">Token</label>
+    <input id="token" type="password" autocomplete="off">
+    <button id="connect">Kết nối</button>
+    <div class="msg" id="login-msg"></div>
+  </div>
+</div>
+
+<div class="wrap hidden" id="panel">
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <h1 style="margin:0">Quản trị AZHLAM - SCRIPT</h1>
+    <button class="ghost" id="logout" style="margin:0">Ngắt kết nối</button>
+  </div>
+
+  <div class="two">
+    <section class="card">
+      <h2>Danh mục</h2>
+      <div id="cat-list"></div>
+      <form id="cat-form">
+        <label for="c-name">Tên hiển thị</label>
+        <input id="c-name" required maxlength="60" placeholder="VD: ROBLOX">
+        <label for="c-slug">Đường dẫn (chữ thường, số, dấu -)</label>
+        <input id="c-slug" required pattern="[a-z0-9-]+" maxlength="40" placeholder="VD: roblox">
+        <label for="c-desc">Mô tả</label>
+        <input id="c-desc" maxlength="200">
+        <button type="submit">Thêm danh mục</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 id="s-title">Thêm script</h2>
+      <form id="script-form">
+        <input type="hidden" id="s-id">
+        <label for="s-cat">Danh mục</label>
+        <select id="s-cat" required></select>
+        <label for="s-name">Tên script</label>
+        <input id="s-name" required maxlength="100">
+        <label for="s-game">Game áp dụng</label>
+        <input id="s-game" maxlength="100">
+        <label for="s-desc">Mô tả ngắn</label>
+        <input id="s-desc" maxlength="300">
+        <label for="s-code">Nội dung script</label>
+        <textarea id="s-code" required></textarea>
+        <button type="submit">Lưu script</button>
+        <button type="button" class="ghost" id="s-reset">Làm mới form</button>
+      </form>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Tất cả script</h2>
+    <div id="script-list"></div>
+  </section>
+  <div class="msg" id="msg" role="status"></div>
+</div>
+
+<script>
+// Dữ liệu nằm ở repo azhlam-viewscript, admin chỉ ghi vào đó
+const CONFIG = { owner: "azhlam-sharescript", repo: "azhlam-viewscript", path: "data/scripts.json", branch: "main" };
+const API = `https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/contents/${CONFIG.path}`;
+
+let token = sessionStorage.getItem("gh_token") || "";
+let db = { categories: [] };
+let sha = null;
+const $ = id => document.getElementById(id);
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") node.className = v;
+    else if (k === "on") for (const [ev, fn] of Object.entries(v)) node.addEventListener(ev, fn);
+    else node.setAttribute(k, v);
+  }
+  node.append(...children.flat().filter(c => c !== null && c !== undefined && c !== false));
+  return node;
+}
+
+function b64encode(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+function b64decode(b64) {
+  const bin = atob(b64.replace(/\n/g, ""));
+  return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+}
+
+async function gh(url, opts = {}) {
+  const res = await fetch(url, {
+    ...opts,
+    headers: {
+      "Accept": "application/vnd.github+json",
+      "Authorization": `Bearer ${token}`,
+      "X-GitHub-Api-Version": "2022-11-28",
+      ...(opts.body ? { "Content-Type": "application/json" } : {})
+    }
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`${res.status} ${data.message || res.statusText}`);
+  return data;
+}
+
+async function loadDb() {
+  const file = await gh(`${API}?ref=${CONFIG.branch}`);
+  sha = file.sha;
+  db = JSON.parse(b64decode(file.content));
+  db.categories ||= [];
+  db.categories.forEach(c => (c.scripts ||= []));
+}
+
+function setBusy(busy) {
+  document.querySelectorAll("button").forEach(b => (b.disabled = busy));
+}
+
+function showMsg(text, ok = false) {
+  $("msg").textContent = text || "";
+  $("msg").className = "msg" + (ok ? " ok" : "");
+}
+
+// Mọi thay đổi đi qua đây. Nếu lỗi (ví dụ 409 do có người sửa cùng lúc), tải lại dữ liệu mới nhất.
+async function commit(message, okText) {
+  setBusy(true);
+  try {
+    const res = await gh(API, {
+      method: "PUT",
+      body: JSON.stringify({
+        message,
+        branch: CONFIG.branch,
+        sha,
+        content: b64encode(JSON.stringify(db, null, 2))
+      })
+    });
+    sha = res.content.sha;
+    showMsg(okText, true);
+    render();
+    return true;
+  } catch (err) {
+    console.error(err);
+    showMsg("Lưu thất bại: " + err.message + ". Đã tải lại dữ liệu mới nhất, hãy làm lại thao tác.");
+    try { await loadDb(); render(); } catch (_) {}
+    return false;
+  } finally {
+    setBusy(false);
+  }
+}
+
+function render() {
+  $("cat-list").replaceChildren(...(db.categories.length === 0
+    ? [el("p", { class: "muted" }, "Chưa có danh mục.")]
+    : db.categories.map(c => el("div", { class: "item" },
+        el("div", {}, el("strong", {}, c.name), " ", el("small", {}, `/${c.slug} · ${c.scripts.length} script`)),
+        el("button", { class: "del", on: { click: () => deleteCategory(c.id) } }, "Xóa")))));
+
+  $("s-cat").replaceChildren(...db.categories.map(c => el("option", { value: c.id }, c.name)));
+
+  const rows = [];
+  for (const c of db.categories) for (const s of c.scripts) rows.push({ cat: c, s });
+  $("script-list").replaceChildren(...(rows.length === 0
+    ? [el("p", { class: "muted" }, "Chưa có script.")]
+    : rows.map(({ cat, s }) => el("div", { class: "item" },
+        el("div", {}, el("strong", {}, s.name), " ",
+          el("small", {}, `(${cat.name}${s.game ? " · " + s.game : ""})`)),
+        el("div", {},
+          el("button", { class: "ghost", style: "margin:0 6px 0 0", on: { click: () => editScript(cat.id, s.id) } }, "Sửa"),
+          el("button", { class: "del", on: { click: () => deleteScript(cat.id, s.id) } }, "Xóa"))))));
+}
+
+function showPanel() {
+  $("login").classList.add("hidden");
+  $("panel").classList.remove("hidden");
+  render();
+}
+
+function showLogin() {
+  $("panel").classList.add("hidden");
+  $("login").classList.remove("hidden");
+}
+
+async function connect() {
+  token = $("token").value.trim();
+  if (!token) return ($("login-msg").textContent = "Nhập token trước.");
+  $("login-msg").textContent = "";
+  setBusy(true);
+  try {
+    await loadDb();
+    sessionStorage.setItem("gh_token", token);
+    $("token").value = "";
+    showPanel();
+  } catch (err) {
+    console.error(err);
+    token = "";
+    $("login-msg").textContent = "Không kết nối được: " + err.message;
+  } finally {
+    setBusy(false);
+  }
+}
+
+$("connect").addEventListener("click", connect);
+$("token").addEventListener("keydown", e => { if (e.key === "Enter") connect(); });
+
+$("logout").addEventListener("click", () => {
+  token = "";
+  sessionStorage.removeItem("gh_token");
+  db = { categories: [] };
+  showLogin();
+});
+
+$("cat-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const slug = $("c-slug").value.trim();
+  if (db.categories.some(c => c.slug === slug)) return showMsg("Đường dẫn này đã tồn tại.");
+  db.categories.push({
+    id: crypto.randomUUID(),
+    slug,
+    name: $("c-name").value.trim(),
+    description: $("c-desc").value.trim(),
+    scripts: []
+  });
+  if (await commit(`feat: add category ${slug}`, "Đã thêm danh mục.")) e.target.reset();
+});
+
+async function deleteCategory(id) {
+  const cat = db.categories.find(c => c.id === id);
+  if (!cat) return;
+  const typed = prompt(`Xóa "${cat.name}" sẽ xóa luôn ${cat.scripts.length} script bên trong.\nGõ đúng tên danh mục để xác nhận:`);
+  if (typed !== cat.name) return showMsg("Đã hủy xóa.");
+  db.categories = db.categories.filter(c => c.id !== id);
+  await commit(`chore: remove category ${cat.slug}`, "Đã xóa danh mục.");
+}
+
+function resetScriptForm() {
+  $("script-form").reset();
+  $("s-id").value = "";
+  $("s-title").textContent = "Thêm script";
+}
+$("s-reset").addEventListener("click", resetScriptForm);
+
+$("script-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const cat = db.categories.find(c => c.id === $("s-cat").value);
+  if (!cat) return showMsg("Chọn danh mục trước.");
+
+  const data = {
+    name: $("s-name").value.trim(),
+    game: $("s-game").value.trim(),
+    description: $("s-desc").value.trim(),
+    code: $("s-code").value,
+    updated_at: new Date().toISOString()
+  };
+  const id = $("s-id").value;
+  if (id) {
+    for (const c of db.categories) c.scripts = c.scripts.filter(s => s.id !== id);
+  }
+  cat.scripts.push({ id: id || crypto.randomUUID(), ...data });
+
+  if (await commit(`feat: ${id ? "update" : "add"} script ${data.name}`, "Đã lưu script.")) resetScriptForm();
+});
+
+function editScript(catId, scriptId) {
+  const cat = db.categories.find(c => c.id === catId);
+  const s = cat?.scripts.find(x => x.id === scriptId);
+  if (!s) return;
+  $("s-id").value = s.id;
+  $("s-cat").value = catId;
+  $("s-name").value = s.name;
+  $("s-game").value = s.game || "";
+  $("s-desc").value = s.description || "";
+  $("s-code").value = s.code || "";
+  $("s-title").textContent = "Sửa script";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function deleteScript(catId, scriptId) {
+  const cat = db.categories.find(c => c.id === catId);
+  const s = cat?.scripts.find(x => x.id === scriptId);
+  if (!s || !confirm(`Xóa script "${s.name}"? Không thể hoàn tác.`)) return;
+  cat.scripts = cat.scripts.filter(x => x.id !== scriptId);
+  await commit(`chore: remove script ${s.name}`, "Đã xóa script.");
+}
+
+if (token) connect();
+else showLogin();
+</script>
+</body>
+</html>
