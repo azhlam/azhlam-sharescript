@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quản trị - AZHLAM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#05030a;--panel:#0d0818;--panel-2:#150d26;--neon:#a855f7;--neon-2:#22d3ee;--danger:#f43f5e;--text:#f1ecff;--muted:#8e84ad;--line:rgba(168,85,247,.22)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Rajdhani,system-ui,sans-serif;font-size:17px;line-height:1.5;color:var(--text);min-height:100vh;padding:24px 16px 60px;
+  background:radial-gradient(800px 480px at 0% -10%,rgba(168,85,247,.3),transparent 60%),radial-gradient(700px 480px at 100% 0%,rgba(34,211,238,.12),transparent 60%),var(--bg);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.45;
+  background-image:linear-gradient(rgba(168,85,247,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(168,85,247,.07) 1px,transparent 1px);
+  background-size:48px 48px;mask-image:radial-gradient(ellipse at top,#000 30%,transparent 75%)}
+.wrap{max-width:1040px;margin:auto}
+.hidden{display:none!important}
+
+.card{position:relative;background:linear-gradient(160deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:20px;overflow:hidden;box-shadow:0 0 40px rgba(168,85,247,.08)}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--neon),var(--neon-2));opacity:.8}
+
+.eyebrow{font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:.3em;color:var(--neon-2);text-transform:uppercase;margin-bottom:8px}
+h1{font-family:Orbitron,sans-serif;font-weight:900;font-size:clamp(20px,3vw,28px);letter-spacing:.04em;line-height:1.2;background:linear-gradient(90deg,#fff,#d8b4fe 40%,var(--neon-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-family:Orbitron,sans-serif;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--neon-2);margin-bottom:18px;display:flex;align-items:center;gap:12px}
+h2 .count{color:var(--muted);font-weight:500}
+h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+h3{font-family:Orbitron,sans-serif;font-size:11px;letter-spacing:.14em;color:var(--neon-2);text-transform:uppercase;margin:18px 0 8px}
+.muted{color:var(--muted);font-size:15px}
+
+label{display:block;font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--text);background:#030208;border:1px solid var(--line);border-radius:10px;padding:11px 13px;outline:none;transition:.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(168,85,247,.2),0 0 20px rgba(168,85,247,.25)}
+textarea{min-height:220px;font-family:Consolas,monospace;font-size:13.5px;line-height:1.55;resize:vertical;color:#dccfff}
+select option,select optgroup{background:#0d0818;color:var(--text)}
+
+button{font-family:Orbitron,sans-serif;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff;border:0;border-radius:10px;padding:12px 18px;cursor:pointer;background:linear-gradient(135deg,var(--neon),var(--neon-2));box-shadow:0 0 18px rgba(168,85,247,.4);transition:.2s}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 0 28px rgba(34,211,238,.5)}
+button:disabled{opacity:.45;cursor:wait;box-shadow:none}
+button.ghost{background:transparent;border:1px solid var(--line);box-shadow:none;color:var(--text)}
+button.ghost:hover:not(:disabled){border-color:var(--neon-2);box-shadow:0 0 16px rgba(34,211,238,.3)}
+button.del{background:transparent;border:1px solid rgba(244,63,94,.5);color:#fda4af;box-shadow:none;padding:9px 14px}
+button.del:hover:not(:disabled){background:rgba(244,63,94,.15);box-shadow:0 0 18px rgba(244,63,94,.35)}
+button.block{width:100%}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.btn-row button{flex:1 1 auto}
+
+.two{display:grid;gap:20px}
+@media(min-width:860px){.two{grid-template-columns:1fr 1fr;align-items:start}}
+
+.item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;margin-bottom:10px;border:1px solid var(--line);border-radius:12px;background:rgba(3,2,8,.5);transition:.2s}
+.item:hover{border-color:rgba(168,85,247,.5);background:rgba(21,13,38,.8)}
+.item .info{min-width:0}
+.item .name{font-family:Orbitron,sans-serif;font-size:13px;letter-spacing:.05em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .meta{color:var(--muted);font-size:14px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .actions{display:flex;gap:8px;flex-shrink:0}
+.item .actions button{padding:9px 12px}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.status{display:inline-flex;align-items:center;gap:8px;font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:.15em;color:var(--neon-2);border:1px solid rgba(34,211,238,.4);background:rgba(34,211,238,.06);padding:7px 14px;border-radius:999px}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--neon-2);box-shadow:0 0 10px var(--neon-2)}
+
+.msg{font-size:15px;color:#fda4af;margin-top:16px}
+.msg:not(:empty){padding:12px 16px;border-radius:10px;background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.25)}
+.msg.ok:not(:empty){color:#86efac;background:rgba(134,239,172,.08);border-color:rgba(134,239,172,.3)}
+
+.login-wrap{max-width:440px;margin:10vh auto 0}
+.login-wrap .card{margin:0}
+
+@media(max-width:640px){
+  .topbar{flex-direction:column;align-items:flex-start}
+  .card{padding:18px}
+  .item{flex-direction:column;align-items:stretch}
+  .item .actions{justify-content:flex-end}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap login-wrap" id="login">
+  <div class="card">
+    <div class="eyebrow">Khu vực quản trị</div>
+    <h1>ĐĂNG NHẬP</h1>
+    <p class="muted" style="margin-top:10px">Dán GitHub token để kết nối đến kho dữ liệu.</p>
+    <label for="token">Token</label>
+    <input id="token" type="password" autocomplete="off" placeholder="github_pat_...">
+    <button id="connect" class="block" style="margin-top:16px">Kết nối</button>
+    <div class="msg" id="login-msg"></div>
+  </div>
+</div>
+
+<div class="wrap hidden" id="panel">
+  <div class="card topbar">
+    <div>
+      <div class="eyebrow">Bảng điều khiển</div>
+      <h1>AZHLAM - SCRIPT</h1>
+    </div>
+    <div class="btn-row" style="margin:0;align-items:center">
+      <span class="status">ĐÃ KẾT NỐI</span>
+      <button class="ghost" id="logout">Ngắt kết nối</button>
+    </div>
+  </div>
+
+  <div class="two">
+    <section class="card">
+      <h2>Danh mục <span class="count" id="cat-count"></span></h2>
+      <div id="cat-list"></div>
+      <form id="cat-form">
+        <label for="c-name">Tên danh mục</label>
+        <input id="c-name" required maxlength="60" placeholder="VD: MINECRAFT">
+        <label for="c-slug">Đường dẫn (chữ thường, số, dấu -)</label>
+        <input id="c-slug" required pattern="[a-z0-9-]+" maxlength="40" placeholder="VD: minecraft">
+        <label for="c-desc">Mô tả</label>
+        <input id="c-desc" maxlength="200">
+        <button type="submit" class="block" style="margin-top:18px">Thêm danh mục</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Mục con <span class="count" id="sec-count"></span></h2>
+      <div id="sec-list"></div>
+      <form id="sec-form">
+        <label for="sec-cat">Thuộc danh mục</label>
+        <select id="sec-cat" required></select>
+        <label for="sec-name">Tên mục con</label>
+        <input id="sec-name" required maxlength="60" placeholder="VD: Datapack">
+        <label for="sec-desc">Mô tả</label>
+        <input id="sec-desc" maxlength="200">
+        <button type="submit" class="block" style="margin-top:18px">Thêm mục con</button>
+      </form>
+    </section>
+  </div>
+
+  <div class="two">
+    <section class="card">
+      <h2 id="s-title">Thêm script</h2>
+      <form id="script-form">
+        <input type="hidden" id="s-id">
+        <label for="s-sec">Nằm trong mục con</label>
+        <select id="s-sec" required></select>
+        <label for="s-name">Tên script</label>
+        <input id="s-name" required maxlength="100">
+        <label for="s-game">Game áp dụng</label>
+        <input id="s-game" maxlength="100">
+        <label for="s-desc">Mô tả ngắn</label>
+        <input id="s-desc" maxlength="300">
+        <label for="s-code">Nội dung script</label>
+        <textarea id="s-code" required></textarea>
+        <div class="btn-row">
+          <button type="submit">Lưu script</button>
+          <button type="button" class="ghost" id="s-reset">Làm mới form</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Tất cả script <span class="count" id="script-count"></span></h2>
+      <div id="script-list"></div>
+    </section>
+  </div>
+
+  <div class="msg" id="msg" role="status"></div>
+</div>
+
+<script>
+// Dữ liệu nằm ở repo azhlam-viewscript
+const CONFIG = { owner: "azhlam", repo: "azhlam-viewscript", path: "data/scripts.json", branch: "main" };
+const API = `https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}/contents/${CONFIG.path}`;
+
+let token = sessionStorage.getItem("gh_token") || "";
+let db = { categories: [] };
+let sha = null;
+const $ = id => document.getElementById(id);
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") node.className = v;
+    else if (k === "on") for (const [ev, fn] of Object.entries(v)) node.addEventListener(ev, fn);
+    else node.setAttribute(k, v);
+  }
+  node.append(...children.flat().filter(c => c !== null && c !== undefined && c !== false));
+  return node;
+}
+
+function b64encode(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+function b64decode(b64) {
+  const bin = atob(b64.replace(/\n/g, ""));
+  return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+}
+
+async function gh(url, opts = {}) {
+  const res = await fetch(url, {
+    ...opts,
+    headers: {
+      "Accept": "application/vnd.github+json",
+      "Authorization": `Bearer ${token}`,
+      "X-GitHub-Api-Version": "2022-11-28",
+      ...(opts.body ? { "Content-Type": "application/json" } : {})
+    }
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 404) throw new Error("404: không tìm thấy repo azhlam-viewscript hoặc token không có quyền với repo này");
+  if (!res.ok) throw new Error(`${res.status} ${data.message || res.statusText}`);
+  return data;
+}
+
+// Chuẩn hóa: danh mục cũ có script trực tiếp sẽ được gom vào mục "Chung"
+function normalize(data) {
+  data.categories ||= [];
+  data.categories.forEach(c => {
+    if (!c.sections && Array.isArray(c.scripts)) {
+      c.sections = [{ id: crypto.randomUUID(), slug: "chung", name: "Chung", description: "", scripts: c.scripts }];
+      delete c.scripts;
+    }
+    c.sections ||= [];
+    c.sections.forEach(sec => (sec.scripts ||= []));
+  });
+  return data;
+}
+
+async function loadDb() {
+  const file = await gh(`${API}?ref=${CONFIG.branch}`);
+  sha = file.sha;
+  db = normalize(JSON.parse(b64decode(file.content)));
+}
+
+function setBusy(busy) {
+  document.querySelectorAll("button").forEach(b => (b.disabled = busy));
+}
+
+function showMsg(text, ok = false) {
+  $("msg").textContent = text || "";
+  $("msg").className = "msg" + (ok ? " ok" : "");
+}
+
+// Tìm mục con theo id, trả về {cat, sec}
+function findSection(secId) {
+  for (const cat of db.categories) {
+    const sec = cat.sections.find(s => s.id === secId);
+    if (sec) return { cat, sec };
+  }
+  return null;
+}
+
+// Mọi thay đổi đi qua đây. Lỗi (ví dụ 409 do có người sửa cùng lúc) thì tải lại dữ liệu mới nhất.
+async function commit(message, okText) {
+  setBusy(true);
+  try {
+    const res = await gh(API, {
+      method: "PUT",
+      body: JSON.stringify({
+        message,
+        branch: CONFIG.branch,
+        sha,
+        content: b64encode(JSON.stringify(db, null, 2))
+      })
+    });
+    sha = res.content.sha;
+    showMsg(okText, true);
+    render();
+    return true;
+  } catch (err) {
+    console.error(err);
+    showMsg("Lưu thất bại: " + err.message + ". Đã tải lại dữ liệu mới nhất, hãy làm lại thao tác.");
+    try { await loadDb(); render(); } catch (_) {}
+    return false;
+  } finally {
+    setBusy(false);
+  }
+}
+
+function render() {
+  const secCount = db.categories.reduce((n, c) => n + c.sections.length, 0);
+  const rows = [];
+  for (const cat of db.categories)
+    for (const sec of cat.sections)
+      for (const s of sec.scripts) rows.push({ cat, sec, s });
+
+  $("cat-count").textContent = `(${db.categories.length})`;
+  $("sec-count").textContent = `(${secCount})`;
+  $("script-count").textContent = `(${rows.length})`;
+
+  // Danh mục
+  $("cat-list").replaceChildren(...(db.categories.length === 0
+    ? [el("p", { class: "muted" }, "Chưa có danh mục.")]
+    : db.categories.map(c => el("div", { class: "item" },
+        el("div", { class: "info" },
+          el("div", { class: "name" }, c.name),
+          el("div", { class: "meta" }, `/${c.slug} · ${c.sections.length} mục con`)),
+        el("div", { class: "actions" },
+          el("button", { class: "del", on: { click: () => deleteCategory(c.id) } }, "Xóa"))))));
+
+  // Mục con
+  $("sec-list").replaceChildren(...(secCount === 0
+    ? [el("p", { class: "muted" }, "Chưa có mục con.")]
+    : db.categories.flatMap(c => c.sections.map(sec => el("div", { class: "item" },
+        el("div", { class: "info" },
+          el("div", { class: "name" }, sec.name),
+          el("div", { class: "meta" }, `${c.name} · ${sec.scripts.length} script`)),
+        el("div", { class: "actions" },
+          el("button", { class: "del", on: { click: () => deleteSection(sec.id) } }, "Xóa")))))));
+
+  // Chọn danh mục và mục con
+  $("sec-cat").replaceChildren(...db.categories.map(c => el("option", { value: c.id }, c.name)));
+  $("s-sec").replaceChildren(...db.categories.map(c =>
+    el("optgroup", { label: c.name },
+      ...c.sections.map(sec => el("option", { value: sec.id }, sec.name)))));
+
+  // Script
+  $("script-list").replaceChildren(...(rows.length === 0
+    ? [el("p", { class: "muted" }, "Chưa có script.")]
+    : rows.map(({ cat, sec, s }) => el("div", { class: "item" },
+        el("div", { class: "info" },
+          el("div", { class: "name" }, s.name),
+          el("div", { class: "meta" }, `${cat.name} › ${sec.name}${s.game ? " · " + s.game : ""}`)),
+        el("div", { class: "actions" },
+          el("button", { class: "ghost", on: { click: () => editScript(s.id) } }, "Sửa"),
+          el("button", { class: "del", on: { click: () => deleteScript(s.id) } }, "Xóa"))))));
+}
+
+function showPanel() {
+  $("login").classList.add("hidden");
+  $("panel").classList.remove("hidden");
+  render();
+}
+
+function showLogin() {
+  $("panel").classList.add("hidden");
+  $("login").classList.remove("hidden");
+}
+
+async function connect() {
+  token = $("token").value.trim();
+  if (!token) return ($("login-msg").textContent = "Nhập token trước.");
+  $("login-msg").textContent = "";
+  setBusy(true);
+  try {
+    await loadDb();
+    sessionStorage.setItem("gh_token", token);
+    $("token").value = "";
+    showPanel();
+  } catch (err) {
+    console.error(err);
+    token = "";
+    $("login-msg").textContent = "Không kết nối được: " + err.message;
+  } finally {
+    setBusy(false);
+  }
+}
+
+$("connect").addEventListener("click", connect);
+$("token").addEventListener("keydown", e => { if (e.key === "Enter") connect(); });
+
+$("logout").addEventListener("click", () => {
+  token = "";
+  sessionStorage.removeItem("gh_token");
+  db = { categories: [] };
+  showLogin();
+});
+
+// ---- Danh mục ----
+$("cat-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const slug = $("c-slug").value.trim();
+  if (db.categories.some(c => c.slug === slug)) return showMsg("Đường dẫn này đã tồn tại.");
+  db.categories.push({
+    id: crypto.randomUUID(),
+    slug,
+    name: $("c-name").value.trim(),
+    description: $("c-desc").value.trim(),
+    sections: []
+  });
+  if (await commit(`feat: add category ${slug}`, "Đã thêm danh mục.")) e.target.reset();
+});
+
+async function deleteCategory(id) {
+  const cat = db.categories.find(c => c.id === id);
+  if (!cat) return;
+  const n = countScripts(cat);
+  const typed = prompt(`Xóa "${cat.name}" sẽ xóa luôn ${cat.sections.length} mục con và ${n} script bên trong.\nGõ đúng tên danh mục để xác nhận:`);
+  if (typed !== cat.name) return showMsg("Đã hủy xóa.");
+  db.categories = db.categories.filter(c => c.id !== id);
+  await commit(`chore: remove category ${cat.slug}`, "Đã xóa danh mục.");
+}
+
+// ---- Mục con ----
+$("sec-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const cat = db.categories.find(c => c.id === $("sec-cat").value);
+  if (!cat) return showMsg("Chọn danh mục trước.");
+  const name = $("sec-name").value.trim();
+  cat.sections.push({
+    id: crypto.randomUUID(),
+    slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "muc",
+    name,
+    description: $("sec-desc").value.trim(),
+    scripts: []
+  });
+  if (await commit(`feat: add section ${name}`, "Đã thêm mục con.")) e.target.reset();
+});
+
+async function deleteSection(id) {
+  const found = findSection(id);
+  if (!found) return;
+  const { cat, sec } = found;
+  const typed = prompt(`Xóa mục "${sec.name}" sẽ xóa luôn ${sec.scripts.length} script bên trong.\nGõ đúng tên mục con để xác nhận:`);
+  if (typed !== sec.name) return showMsg("Đã hủy xóa.");
+  cat.sections = cat.sections.filter(s => s.id !== id);
+  await commit(`chore: remove section ${sec.name}`, "Đã xóa mục con.");
+}
+
+// ---- Script ----
+function countScripts(cat) {
+  return cat.sections.reduce((n, s) => n + s.scripts.length, 0);
+}
+
+function resetScriptForm() {
+  $("script-form").reset();
+  $("s-id").value = "";
+  $("s-title").textContent = "Thêm script";
+}
+$("s-reset").addEventListener("click", resetScriptForm);
+
+$("script-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const target = findSection($("s-sec").value);
+  if (!target) return showMsg("Chọn mục con trước.");
+
+  const data = {
+    name: $("s-name").value.trim(),
+    game: $("s-game").value.trim(),
+    description: $("s-desc").value.trim(),
+    code: $("s-code").value,
+    updated_at: new Date().toISOString()
+  };
+  const id = $("s-id").value;
+  // Sửa: gỡ script khỏi mọi chỗ cũ rồi thêm vào mục đã chọn (có thể đã đổi mục)
+  if (id) for (const c of db.categories) for (const s of c.sections) s.scripts = s.scripts.filter(x => x.id !== id);
+  target.sec.scripts.push({ id: id || crypto.randomUUID(), ...data });
+
+  if (await commit(`feat: ${id ? "update" : "add"} script ${data.name}`, "Đã lưu script.")) resetScriptForm();
+});
+
+function editScript(scriptId) {
+  for (const cat of db.categories) for (const sec of cat.sections) {
+    const s = sec.scripts.find(x => x.id === scriptId);
+    if (!s) continue;
+    $("s-id").value = s.id;
+    $("s-sec").value = sec.id;
+    $("s-name").value = s.name;
+    $("s-game").value = s.game || "";
+    $("s-desc").value = s.description || "";
+    $("s-code").value = s.code || "";
+    $("s-title").textContent = "Sửa script";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+}
+
+async function deleteScript(scriptId) {
+  for (const cat of db.categories) for (const sec of cat.sections) {
+    const s = sec.scripts.find(x => x.id === scriptId);
+    if (!s) continue;
+    if (!confirm(`Xóa script "${s.name}"? Không thể hoàn tác.`)) return;
+    sec.scripts = sec.scripts.filter(x => x.id !== scriptId);
+    await commit(`chore: remove script ${s.name}`, "Đã xóa script.");
+    return;
+  }
+}
+
+if (token) connect();
+else showLogin();
+</script>
+</body>
+</html>
